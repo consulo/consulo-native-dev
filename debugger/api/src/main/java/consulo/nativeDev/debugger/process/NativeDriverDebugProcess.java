@@ -406,7 +406,7 @@ public class NativeDriverDebugProcess extends XDebugProcess implements NativeDeb
             return null;
         }
         try {
-            NativeDebuggerLanguageSupport support = NativeDebuggerLanguageSupport.forLanguage(expression.getLanguage());
+            NativeDebuggerLanguageSupport support = NativeDebuggerLanguageSupport.forLanguage(expression.getLanguageId());
             String language = support == null ? null : support.getDebuggerLanguage();
             return myDriver.evaluate(frame, expression.getExpression(), language).join().value();
         }

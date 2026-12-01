@@ -36,7 +36,7 @@ class NativeEvaluator extends XDebuggerEvaluator {
 
     @Override
     public void evaluate(XExpression expression, XEvaluationCallback callback, @Nullable XSourcePosition expressionPosition) {
-        NativeDebuggerLanguageSupport support = NativeDebuggerLanguageSupport.forLanguage(expression.getLanguage());
+        NativeDebuggerLanguageSupport support = NativeDebuggerLanguageSupport.forLanguage(expression.getLanguageId());
         evaluate(expression.getExpression(), support == null ? null : support.getDebuggerLanguage(), callback);
     }
 

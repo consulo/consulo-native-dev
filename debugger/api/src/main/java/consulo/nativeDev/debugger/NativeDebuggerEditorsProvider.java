@@ -20,6 +20,7 @@ import consulo.execution.debug.XSourcePosition;
 import consulo.execution.debug.breakpoint.XExpression;
 import consulo.execution.debug.evaluation.XDebuggerEditorsProviderBase;
 import consulo.language.Language;
+import consulo.language.LanguageRegistry;
 import consulo.language.file.LanguageFileType;
 import consulo.language.plain.PlainTextFileType;
 import consulo.language.plain.PlainTextLanguage;
@@ -51,12 +52,15 @@ public class NativeDebuggerEditorsProvider extends XDebuggerEditorsProviderBase 
         List<Language> languages = new ArrayList<>();
         Language preferred = sourcePosition == null ? null : languageOf(sourcePosition.getFile().getFileType());
         for (NativeDebuggerLanguageSupport support : NativeDebuggerLanguageSupport.all()) {
-            Language language = support.getLanguage();
-            if (language.equals(preferred)) {
-                languages.add(0, language);
+            String languageId = support.getLanguageId();
+            if (preferred != null && preferred.getID().equals(languageId)) {
+                languages.add(0, preferred);
             }
             else {
-                languages.add(language);
+                Language language = LanguageRegistry.getInstance().findLanguage(languageId);
+                if (language != null) {
+                    languages.add(language);
+                }
             }
         }
         return languages;
@@ -67,12 +71,15 @@ public class NativeDebuggerEditorsProvider extends XDebuggerEditorsProviderBase 
         List<Language> languages = new ArrayList<>();
         Language preferred = context == null ? null : context.getLanguage();
         for (NativeDebuggerLanguageSupport support : NativeDebuggerLanguageSupport.all()) {
-            Language language = support.getLanguage();
-            if (language.equals(preferred)) {
-                languages.add(0, language);
+            String languageId = support.getLanguageId();
+            if (preferred != null && preferred.getID().equals(languageId)) {
+                languages.add(0, preferred);
             }
             else {
-                languages.add(language);
+                Language language = LanguageRegistry.getInstance().findLanguage(languageId);
+                if (language != null) {
+                    languages.add(language);
+                }
             }
         }
         return languages;
@@ -81,7 +88,7 @@ public class NativeDebuggerEditorsProvider extends XDebuggerEditorsProviderBase 
     @RequiredReadAction
     @Override
     protected PsiFile createExpressionCodeFragment(Project project, XExpression expression, @Nullable PsiElement context, boolean isPhysical) {
-        NativeDebuggerLanguageSupport support = NativeDebuggerLanguageSupport.forLanguage(expression.getLanguage());
+        NativeDebuggerLanguageSupport support = NativeDebuggerLanguageSupport.forLanguage(expression.getLanguageId());
         if (support != null) {
             return support.createExpressionCodeFragment(project, expression.getExpression(), context, isPhysical);
         }
@@ -91,7 +98,7 @@ public class NativeDebuggerEditorsProvider extends XDebuggerEditorsProviderBase 
     @RequiredReadAction
     @Override
     protected PsiFile createExpressionCodeFragment(Project project, String text, @Nullable PsiElement context, boolean isPhysical) {
-        NativeDebuggerLanguageSupport support = context == null ? null : NativeDebuggerLanguageSupport.forLanguage(context.getLanguage());
+        NativeDebuggerLanguageSupport support = context == null ? null : NativeDebuggerLanguageSupport.forLanguage(context.getLanguageId());
         if (support != null) {
             return support.createExpressionCodeFragment(project, text, context, isPhysical);
         }

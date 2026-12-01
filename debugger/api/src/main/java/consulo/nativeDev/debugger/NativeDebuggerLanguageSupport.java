@@ -43,19 +43,19 @@ public interface NativeDebuggerLanguageSupport {
         return supports;
     }
 
-    static @Nullable NativeDebuggerLanguageSupport forLanguage(@Nullable Language language) {
+    static @Nullable NativeDebuggerLanguageSupport forLanguage(@Nullable String language) {
         if (language == null) {
             return null;
         }
         for (NativeDebuggerLanguageSupport support : all()) {
-            if (support.getLanguage().equals(language)) {
+            if (support.getLanguageId().equals(language)) {
                 return support;
             }
         }
         return null;
     }
 
-    Language getLanguage();
+    String getLanguageId();
 
     default @Nullable String getDebuggerLanguage() {
         return null;

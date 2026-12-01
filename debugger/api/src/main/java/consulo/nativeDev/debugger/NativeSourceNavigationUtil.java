@@ -71,7 +71,7 @@ public final class NativeSourceNavigationUtil {
                     return null;
                 }
                 Language language = position.getFile().getFileType() instanceof LanguageFileType type ? type.getLanguage() : null;
-                NativeDebuggerLanguageSupport support = NativeDebuggerLanguageSupport.forLanguage(language);
+                NativeDebuggerLanguageSupport support = NativeDebuggerLanguageSupport.forLanguage(language == null ? null : language.getID());
                 if (support == null) {
                     return null;
                 }
