@@ -252,12 +252,12 @@ public class NativeDriverDebugProcess extends XDebugProcess implements NativeDeb
 
     @Override
     public void resume(@Nullable XSuspendContext context) {
-        report(myDriver.resume());
+        proceed(context, myDriver.resume());
     }
 
     @Override
     public void runToPosition(XSourcePosition position, @Nullable XSuspendContext context) {
-        report(myDriver.runToLocation(debuggerPath(position.getFile()), position.getLine() + 1));
+        proceed(context, myDriver.runToLocation(debuggerPath(position.getFile()), position.getLine() + 1));
     }
 
     @Override
@@ -418,11 +418,29 @@ public class NativeDriverDebugProcess extends XDebugProcess implements NativeDeb
     private void step(@Nullable XSuspendContext context, NativeStepKind kind) {
         XExecutionStack stack = context == null ? null : context.getActiveExecutionStack();
         if (stack instanceof NativeExecutionStack nativeStack) {
-            report(myDriver.step(nativeStack.getThreadId(), kind));
+            proceed(context, myDriver.step(nativeStack.getThreadId(), kind));
         }
         else {
-            report(myDriver.resume());
+            proceed(context, myDriver.resume());
         }
+    }
+
+    /**
+     * Reports a refusal of the debugger to go on, such as a step out of the outermost frame. The program is still stopped then,
+     * while the session is taken for running already: it is suspended again, in a new context, as the debugger has let go of the
+     * values of the one before.
+     */
+    private void proceed(@Nullable XSuspendContext context, CompletableFuture<?> future) {
+        report(future);
+        XExecutionStack stack = context == null ? null : context.getActiveExecutionStack();
+        String threadId = stack instanceof NativeExecutionStack nativeStack ? nativeStack.getThreadId() : null;
+        future.exceptionallyComposeAsync(error -> myDriver.getThreads().thenAcceptAsync(
+            threads -> getSession().positionReached(new NativeSuspendContext(this, threads, threadId)),
+            myExecutor
+        ).thenApply(ignored -> null), myExecutor).exceptionally(error -> {
+            LOG.warn("Failed to return to the position the program is stopped at", error);
+            return null;
+        });
     }
 
     private void report(CompletableFuture<?> future) {
